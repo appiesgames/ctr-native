@@ -244,6 +244,11 @@ static void CustomCharacters_UpdateList(struct RectMenu *menu, struct GamepadBuf
 	struct FullScreenMenu_Scroll scroll = FullScreenMenu_GroupedScroll(CUSTOM_CHARACTERS_LIST_ITEM_HEIGHT);
 	FullScreenMenu_NavScroll(pad, &scroll, &menu->rowSelected, count);
 	const struct NativeCharacterMetadata *entry = menu->rowSelected < count ? s_customCharactersList[menu->rowSelected].entry : NULL;
+	if (entry != NULL && (pad->buttonsTapped & (BTN_LEFT | BTN_RIGHT)) != 0)
+	{
+		CustomCharacters_ToggleActive(entry);
+		if (s_customCharactersMessage == NULL) { OtherFX_Play(0, 1); }
+	}
 	if (entry != NULL && FullScreenMenu_Confirm((u32)pad->buttonsTapped))
 	{
 		memcpy(s_customCharactersIdentity, entry->identity, sizeof(s_customCharactersIdentity));

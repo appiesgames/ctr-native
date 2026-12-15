@@ -114,6 +114,8 @@ installed character with its portrait, author and whether it is active, plus the
 active characters.
 
 Any number of characters can be active. A newly installed character starts active.
+In the list, Left or Right turns the highlighted character on or off without
+opening its details.
 
 Select a character to open its details, with its portrait:
 
