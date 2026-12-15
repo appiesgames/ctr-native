@@ -27,9 +27,8 @@ Choose **Import > Xdelta patch** and select a local `.xdelta` file.
 
 ### Requirements
 
-- The patch tools. Windows release packages include them and Windows source builds
-  set them up automatically. CTR-tools also requires **.NET Framework 4.6.2 or
-  later**, which the game does not install.
+- xdelta3. Windows and Linux release packages include it and source builds set
+  it up automatically.
 - Enough free disk space for temporary copies of the disc and the extracted files.
 
 The import runs locally and can be cancelled with Triangle or Start.

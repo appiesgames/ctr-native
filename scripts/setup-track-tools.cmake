@@ -1,0 +1,102 @@
+# Installs/verifies the local track tool on Linux. No game data or patches are downloaded.
+#   cmake [-DASSETS=<dir>] [-DCACHE_DIR=<dir>] [-DVERIFY_ONLY=ON] -P scripts/setup-track-tools.cmake
+cmake_minimum_required(VERSION 3.20)
+
+get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+if(NOT ASSETS)
+    set(ASSETS "${repo}/assets")
+endif()
+if(NOT CACHE_DIR)
+    set(CACHE_DIR "${repo}/.cache/track-tools")
+endif()
+set(tools "${ASSETS}/tools")
+set(readme "${repo}/packaging/TRACK_TOOLS.txt")
+
+# Pin installed files as well as downloads: a warm build verifies everything
+# offline, and missing or damaged files can be repaired from the download cache.
+file(SHA256 "${readme}" readme_hash)
+set(pinned
+    "xdelta3=709508773841aa1e96d39e86b143c4aee496be8eb42a3185bf42fc480dc26ebd"
+    "xdelta-LICENSE.txt=6cf63d87586c7c25c3ab8e62eef5c75bbaa982b0a6f9c00c59e2720255aac9ec"
+    "README.txt=${readme_hash}"
+)
+
+function(track_tools_verified directory result)
+    set(${result} TRUE PARENT_SCOPE)
+    foreach(entry IN LISTS pinned)
+        string(REPLACE "=" ";" entry "${entry}")
+        list(GET entry 0 name)
+        list(GET entry 1 expected)
+        if(NOT EXISTS "${directory}/${name}")
+            set(${result} FALSE PARENT_SCOPE)
+            return()
+        endif()
+        file(SHA256 "${directory}/${name}" actual)
+        if(NOT actual STREQUAL expected)
+            set(${result} FALSE PARENT_SCOPE)
+            return()
+        endif()
+    endforeach()
+endfunction()
+
+track_tools_verified("${tools}" installed)
+if(installed)
+    message(STATUS "Track tools verified: xdelta3 3.2.2 (no download needed)")
+    return()
+endif()
+if(VERIFY_ONLY)
+    message(FATAL_ERROR "Track tools are missing or invalid in ${tools}. Build the Linux game first.")
+endif()
+
+function(track_tools_download url hash name result)
+    set(cached "${CACHE_DIR}/${name}")
+    if(EXISTS "${cached}")
+        file(SHA256 "${cached}" actual)
+        if(actual STREQUAL hash)
+            set(${result} "${cached}" PARENT_SCOPE)
+            return()
+        endif()
+    endif()
+    message(STATUS "Downloading ${name}")
+    file(DOWNLOAD "${url}" "${cached}.part" EXPECTED_HASH SHA256=${hash} STATUS status)
+    list(GET status 0 code)
+    if(NOT code EQUAL 0)
+        file(REMOVE "${cached}.part")
+        message(FATAL_ERROR "Download failed: ${name}: ${status}")
+    endif()
+    file(RENAME "${cached}.part" "${cached}")
+    set(${result} "${cached}" PARENT_SCOPE)
+endfunction()
+
+string(RANDOM LENGTH 12 suffix)
+set(scratch "${CACHE_DIR}/scratch-${suffix}")
+set(prepared "${scratch}/prepared")
+file(MAKE_DIRECTORY "${prepared}")
+track_tools_download(
+    "https://github.com/jmacd/xdelta/releases/download/v3.2.2/xdelta3-3.2.2-linux-x86_64.tar.gz"
+    a8ce7d2c943ae2b3d308942643cb36d4805a1f16775abe1be64fee292d7c2506 xdelta3-3.2.2-linux-x86_64.tar.gz archive)
+file(ARCHIVE_EXTRACT INPUT "${archive}" DESTINATION "${scratch}/xdelta" PATTERNS "*/xdelta3")
+file(COPY "${scratch}/xdelta/xdelta3-3.2.2-linux-x86_64/xdelta3" DESTINATION "${prepared}")
+track_tools_download("https://raw.githubusercontent.com/jmacd/xdelta/v3.2.2/xdelta3/LICENSE"
+    6cf63d87586c7c25c3ab8e62eef5c75bbaa982b0a6f9c00c59e2720255aac9ec xdelta-LICENSE.txt license)
+file(COPY_FILE "${license}" "${prepared}/xdelta-LICENSE.txt")
+file(COPY_FILE "${readme}" "${prepared}/README.txt")
+
+track_tools_verified("${prepared}" ready)
+if(NOT ready)
+    file(REMOVE_RECURSE "${scratch}")
+    message(FATAL_ERROR "Prepared track tools failed verification")
+endif()
+file(MAKE_DIRECTORY "${tools}")
+# file(COPY) skips a target with the same timestamp, so replace damaged files.
+foreach(entry IN LISTS pinned)
+    string(REGEX REPLACE "=.*" "" name "${entry}")
+    file(REMOVE "${tools}/${name}")
+endforeach()
+file(COPY "${prepared}/" DESTINATION "${tools}")
+file(REMOVE_RECURSE "${scratch}")
+track_tools_verified("${tools}" installed)
+if(NOT installed)
+    message(FATAL_ERROR "Installed track tools failed verification in ${tools}")
+endif()
+message(STATUS "Installed xdelta3 3.2.2 in ${tools}")

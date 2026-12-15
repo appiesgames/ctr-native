@@ -31,10 +31,9 @@ No MSYS2 install is required to run this release build.
 
 Local custom track import:
 - Options > Custom Tracks > Import > Xdelta patch imports a local patch.
-- Standalone xdelta3 and CTR-tools are included in assets/tools, with licenses
-  and CTR-tools sources. See assets/tools/README.txt for details.
-- Import works offline. CTR-tools bigtool requires .NET Framework 4.6.2 or later;
-  the game does not install the .NET Framework itself.
+- Standalone xdelta3 is included in assets/tools with its license. See
+  assets/tools/README.txt for details.
+- Import works offline.
 
 This build also ships config.ini and controls.ini, copied from the project's
 default settings so the options are visible and editable from the first run.

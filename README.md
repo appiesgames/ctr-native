@@ -164,8 +164,8 @@ crash_team_racing_expanded/
 Then run `crash_team_racing_expanded.exe` (`./crash_team_racing_expanded` on Linux).
 
 The Linux package is a 32-bit executable built on Debian 12, so it needs glibc 2.34 or newer, 32-bit
-OpenGL and X11 or Wayland libraries, and a 32-bit audio library. Importing custom tracks from an Xdelta
-patch needs tools the Linux package does not include (see the [custom content guide](docs/features/CUSTOM_CONTENT.md)).
+OpenGL and X11 or Wayland libraries, and a 32-bit audio library. The package includes the 64-bit xdelta3
+that Xdelta track import runs (see the [custom content guide](docs/features/CUSTOM_CONTENT.md)).
 
 The disc image must be the common single-track raw PSX BIN layout: MODE2/2352 sectors, with the data track starting at byte 0. A cooked 2048-byte `.iso` does not preserve the XA/STR sector data needed for audio and video playback.
 
@@ -432,7 +432,7 @@ until I'm satisfied: the output is never accepted blindly.
 - [PsyCross](https://github.com/OpenDriver2/PsyCross) — original PS1 compatibility code from which parts of CTR Native's owned platform layer and PsyQ facade headers are derived
 - [SDL3](https://github.com/libsdl-org/SDL) — cross-platform multimedia
 - [ctr-native-ap](https://github.com/dowlle/ctr-native-ap) by dowlle — render-scale, scaling-filter, and texture-filtering options; inspiration for Ultra Hard difficulty; reference for custom-track support and source of the adapted SCA custom-music loader
-- [CTR-tools](https://github.com/CTR-tools/CTR-tools/tree/r14) by DCxDemo and contributors — `bigtool` and the NTSC-U resource filename map used by local xdelta track import (r14, GPL v2)
+- [CTR-tools](https://github.com/CTR-tools/CTR-tools/tree/r14) by DCxDemo and contributors — the NTSC-U resource filename map used by local xdelta track import (r14, GPL v2)
 - [xdelta3](https://github.com/jmacd/xdelta/tree/v3.2.2) by Jonathan MacDonald and contributors — applying local track patches to temporary ROM copies (3.2.2, Apache 2.0)
 - [Crash Team Racing: Turbocharged](https://github.com/CameronRedmore/Crash-Team-Racing-Turbocharged) by CameronRedmore — the `pgxp` sub-pixel vertex precision option, ported from their implementation and adapted to this fork's renderer and primitive-memory layout
 - [OxideFix](https://github.com/CTR-tools/CTR-ModSDK/tree/main/mods/Modules/OxideFix) from CTR-ModSDK — Nitros Oxide character-select implementation and menu model

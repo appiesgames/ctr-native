@@ -35,9 +35,10 @@ worker, the review state and the shared transaction. It includes its modules,
 which take explicit inputs and never see the job:
 
 - `platform/custom-content/xdelta/patch_extract.c` copies the retail image, applies
-  the patch and extracts both BIGFILEs with CTR-tools. bigtool names entries only
-  for the retail entry count; the game reads the BIGFILE by index, so entries of a
-  patch that appends some are renamed after the retail entry at the same index.
+  the patch with xdelta3 and extracts both BIGFILEs into named trees. Entries take
+  the NTSC-U retail paths from CTR-tools r14 (`patch_big_names.c`) by index; the
+  game reads the BIGFILE by index, so a patch that appends entries keeps the retail
+  path of each retail index and its appended entries are named `file_NNNN.bin`.
 - `platform/custom-tracks/import/xdelta/track_attempt_*.c` detects tracks in the extraction,
   owns the review's track choices (`struct TrackReviewSelection`) and publishes them.
 - `platform/custom-characters/import/xdelta/character_collect_short_voices.c` collects the short
@@ -127,10 +128,10 @@ commit; activation is left to each library's normal preparation.
 
 ## Tools and diagnostics
 
-Windows builds set up verified xdelta3 and CTR-tools under `assets/tools/`; release
-archives include them. See `packaging/TRACK_TOOLS.txt` and
-`scripts/setup-track-tools.ps1` for versions, licenses and manual setup. Other
-hosts must provide compatible executables at the paths expected by
+Windows and Linux builds set up a verified xdelta3 under `assets/tools/`
+(`scripts/setup-track-tools.ps1` and `scripts/setup-track-tools.cmake`); release
+archives include it. See `packaging/TRACK_TOOLS.txt` for the version and license.
+Other hosts must provide a compatible executable at the path expected by
 `platform/custom-content/xdelta/patch_extract.c`.
 
 The automated suites use synthetic fixtures. Optional integration diagnostics in
