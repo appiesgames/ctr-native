@@ -76,6 +76,54 @@ static int MM_Characters_ReadDirection(int playerIndex, u32 button)
 	return CHARACTER_SELECT_DIR_RIGHT;
 }
 
+// Buttons that act on the screen: the D-pad, the face buttons and, when enabled, random.
+static u32 MM_Characters_InputMask(void)
+{
+	u32 mask = MM_CHARACTER_SELECT_INPUT_DPAD | MM_CHARACTER_SELECT_INPUT_MENU;
+	if (g_config.randomCharacter) { mask |= MM_CHARACTER_SELECT_INPUT_RANDOM; }
+	return mask;
+}
+
+static bool MM_Characters_RandomRequested(u32 button)
+{
+	return g_config.randomCharacter && (button & MM_CHARACTER_SELECT_INPUT_RANDOM) != 0;
+}
+
+// Taken from the frame counter and the player, never from the game's random numbers, so a
+// replay of the same inputs picks the same character and races are not disturbed.
+static uint32_t MM_Characters_RandomSeed(int playerIndex)
+{
+	return (uint32_t)GAME_TRACKER->timer * MM_CHARACTER_SELECT_MAX_PLAYERS + (uint32_t)playerIndex;
+}
+
+static bool MM_Characters_IsGridEntrySelectable(int entry, void *context)
+{
+	return ((const bool *)context)[entry];
+}
+
+// Which retail grid entries the player could move to: unlocked and not taken by another player.
+static void MM_Characters_FillSelectable(bool *selectable, s16 *iconPerPlayer, int playerIndex)
+{
+	for (int entry = 0; entry < CHARACTER_SELECT_TITLE_TRANSITION; entry++)
+	{
+		selectable[entry] = entry < D230.nativeCharacterSlotCount &&
+		                    MM_Characters_IsUnlocked(&MM_ACTIVE_CHARACTER_SELECT_META[entry]) &&
+		                    !MM_Characters_boolIsInvalid(iconPerPlayer, entry, playerIndex);
+	}
+}
+
+// A random selectable retail grid entry other than current; current when there is none.
+// The preview slides in as for a step to the right.
+static int MM_Characters_RandomEntry(int current, int playerIndex, bool *selectable)
+{
+	const struct CharacterSelectList list = {
+		.count = CHARACTER_SELECT_TITLE_TRANSITION, .selectable = MM_Characters_IsGridEntrySelectable, .context = selectable,
+	};
+	const int entry = CharacterSelectList_Random(&list, current, MM_Characters_RandomSeed(playerIndex));
+	MM_CHARACTER_SELECT_MOVE_DIR[playerIndex] = MM_CHARACTER_SELECT_MODEL_MOVE_NEXT;
+	return entry >= 0 ? entry : current;
+}
+
 static void MM_Characters_Confirm(int playerIndex)
 {
 	MM_CHARACTER_SELECT_FLAGS = MM_CHARACTER_SELECT_FLAGS | (u16)(1 << playerIndex);

@@ -288,6 +288,13 @@ const ConfigEntry g_configEntries[] = {
     },
     {
         .section = "General",
+        .key = "random_character",
+        .lngKey = LNG_EXPANDED_CONFIG_RANDOM_CHARACTER,
+        .type = CFG_BOOL,
+        .valuePtr = &g_config.randomCharacter
+    },
+    {
+        .section = "General",
         .key = "expanded_modes",
         .lngKey = LNG_EXPANDED_CONFIG_EXPANDED_MODES,
         .type = CFG_BOOL,

@@ -2,6 +2,7 @@
 #define CTR_CHARACTER_SELECT_LIST_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 // The expanded character select lays its entries out row by row; only the last
 // row can be incomplete. Navigation wraps within a row or a column.
@@ -86,6 +87,35 @@ static inline int CharacterSelectList_ScrollTo(const struct CharacterSelectList 
 		if (row >= firstRow + list->visibleRows) { firstRow = row - list->visibleRows + 1; }
 	}
 	return firstRow < 0 ? 0 : firstRow > lastFirstRow ? lastFirstRow : firstRow;
+}
+
+// A well-mixed value from a seed, so successive frame counters give unrelated picks.
+static inline uint32_t CharacterSelectList_Mix(uint32_t seed)
+{
+	seed ^= seed >> 16;
+	seed *= 0x7feb352dU;
+	seed ^= seed >> 15;
+	seed *= 0x846ca68bU;
+	seed ^= seed >> 16;
+	return seed;
+}
+
+// A selectable entry other than current, chosen from seed; current when it is the only one,
+// -1 when none is selectable. Uses no game state, so the same seed always picks the same entry.
+static inline int CharacterSelectList_Random(const struct CharacterSelectList *list, int current, uint32_t seed)
+{
+	int candidates = 0;
+	for (int entry = 0; entry < list->count; entry++)
+	{
+		if (entry != current && CharacterSelectList_IsSelectable(list, entry)) { candidates++; }
+	}
+	if (candidates == 0) { return CharacterSelectList_IsSelectable(list, current) ? current : -1; }
+	int pick = (int)(CharacterSelectList_Mix(seed) % (uint32_t)candidates);
+	for (int entry = 0; entry < list->count; entry++)
+	{
+		if (entry != current && CharacterSelectList_IsSelectable(list, entry) && pick-- == 0) { return entry; }
+	}
+	return current;
 }
 
 #endif
