@@ -27,8 +27,8 @@ Choose **Import > Xdelta patch** and select a local `.xdelta` file.
 
 ### Requirements
 
-- xdelta3. Windows release packages include it and Windows source builds set it
-  up automatically.
+- xdelta3. Windows and Linux release packages include it and source builds set
+  it up automatically.
 - Enough free disk space for temporary copies of the disc and the extracted files.
 
 The import runs locally and can be cancelled with Triangle or Start.

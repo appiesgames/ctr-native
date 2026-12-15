@@ -9,8 +9,9 @@ xdelta3 3.2.2
   License: Apache 2.0 (xdelta-LICENSE.txt)
   Source: https://github.com/jmacd/xdelta/tree/v3.2.2
   Release: https://github.com/jmacd/xdelta/releases/tag/v3.2.2
-  The game build installs the precompiled upstream release for the host; no
-  compiler or other development packages are needed.
+  The game build installs the precompiled upstream release for the host
+  (windows-x86 on Windows, linux-x86_64 on Linux); no compiler or other
+  development packages are needed.
 
 The importer names BIGFILE entries itself, using the NTSC-U path list from
 CTR-tools r14 (DCxDemo and contributors, GPL v2,

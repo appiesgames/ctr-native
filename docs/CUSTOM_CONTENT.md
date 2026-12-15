@@ -128,10 +128,11 @@ commit; activation is left to each library's normal preparation.
 
 ## Tools and diagnostics
 
-Windows builds set up a verified xdelta3 under `assets/tools/`; release archives
-include it. See `packaging/TRACK_TOOLS.txt` and `scripts/setup-track-tools.ps1`
-for the version, license and manual setup. Other hosts must provide a compatible
-executable at the path expected by `platform/custom-content/xdelta/patch_extract.c`.
+Windows and Linux builds set up a verified xdelta3 under `assets/tools/`
+(`scripts/setup-track-tools.ps1` and `scripts/setup-track-tools.cmake`); release
+archives include it. See `packaging/TRACK_TOOLS.txt` for the version and license.
+Other hosts must provide a compatible executable at the path expected by
+`platform/custom-content/xdelta/patch_extract.c`.
 
 The automated suites use synthetic fixtures. Optional integration diagnostics in
 `tests/custom-tracks/test_track_patch.c` work on a supplied retail image or patch

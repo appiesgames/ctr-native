@@ -164,8 +164,8 @@ crash_team_racing_expanded/
 Then run `crash_team_racing_expanded.exe` (`./crash_team_racing_expanded` on Linux).
 
 The Linux package is a 32-bit executable built on Debian 12, so it needs glibc 2.34 or newer, 32-bit
-OpenGL and X11 or Wayland libraries, and a 32-bit audio library. Importing custom tracks from an Xdelta
-patch needs tools the Linux package does not include (see the [custom content guide](docs/features/CUSTOM_CONTENT.md)).
+OpenGL and X11 or Wayland libraries, and a 32-bit audio library. The package includes the 64-bit xdelta3
+that Xdelta track import runs (see the [custom content guide](docs/features/CUSTOM_CONTENT.md)).
 
 The disc image must be the common single-track raw PSX BIN layout: MODE2/2352 sectors, with the data track starting at byte 0. A cooked 2048-byte `.iso` does not preserve the XA/STR sector data needed for audio and video playback.
 

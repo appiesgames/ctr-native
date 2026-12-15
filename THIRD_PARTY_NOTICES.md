@@ -8,9 +8,10 @@ Racing Expanded.
 
 The xdelta importer invokes a separate executable; it is not linked into
 Crash Team Racing Expanded. The Windows build runs
-`scripts/setup-track-tools.ps1` to install the pinned, SHA-256-verified upstream
-release in `assets/tools/`. Windows release archives include it with its license
-text and `README.txt`.
+`scripts/setup-track-tools.ps1` and the Linux build runs
+`scripts/setup-track-tools.cmake` to install the pinned, SHA-256-verified upstream
+release in `assets/tools/`. Release archives include it with its license text and
+`README.txt`.
 
 - **xdelta3 3.2.2**, Jonathan MacDonald and contributors, Apache-2.0:
   <https://github.com/jmacd/xdelta/tree/v3.2.2>.

@@ -35,6 +35,12 @@ mkdir -p "${PACKAGE_DIR}/resources/presets"
 cp resources/presets/vanilla.ini resources/presets/expanded.ini "${PACKAGE_DIR}/resources/presets/"
 # Shipped translations are read from resources/text beside the executable.
 cp -r resources/text "${PACKAGE_DIR}/resources/"
+# The xdelta importer runs assets/tools/xdelta3. Install or verify the pinned
+# release, then copy explicit files only: never the user's ROM, tracks or caches.
+cmake -DASSETS="${PWD}/assets" -P scripts/setup-track-tools.cmake
+mkdir -p "${PACKAGE_DIR}/assets/tools"
+install -m 755 assets/tools/xdelta3 "${PACKAGE_DIR}/assets/tools/"
+install -m 644 assets/tools/xdelta-LICENSE.txt assets/tools/README.txt "${PACKAGE_DIR}/assets/tools/"
 
 cat >"${PACKAGE_DIR}/README.txt" <<EOF
 Crash Team Racing Expanded Linux x86 ${VERSION} build
@@ -73,6 +79,12 @@ assets/
 
 XA files must preserve CD-XA sector data. Use 2336-byte Mode2/Form2 sector data
 or 2352-byte raw sectors. 2048-byte cooked XA extractions are not suitable.
+
+Local custom track import:
+- Options > Custom Content > Import > Xdelta patch imports a local patch.
+- Standalone xdelta3 is included in assets/tools with its license. See
+  assets/tools/README.txt for details.
+- Import works offline.
 
 Linux requirements:
 - x86_64 Linux capable of running 32-bit/i386 binaries
