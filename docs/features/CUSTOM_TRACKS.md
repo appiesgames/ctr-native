@@ -83,7 +83,8 @@ Open **Options > Custom Content > Manage > Tracks** and select a track to open
 its details. There you can change **Active**, edit its name and author, choose
 between its custom music (if available) and retail music, edit relic times, preview the selection,
 change its [preview image](#preview-images) and [minimap](#minimaps),
-or delete the track after confirmation. Disabling a track does not delete its
+or delete the track after confirmation. In the list itself, Left or Right turns the
+highlighted track on or off without opening it. Disabling a track does not delete its
 files or records. Deleting a track removes its library directory; records and
 ghosts are stored separately.
 
