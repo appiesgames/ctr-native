@@ -12,7 +12,7 @@ struct XdeltaRun
 	struct PatchMusic *music;
 	struct TrackOrigins *origins;
 	int *trackCount;
-	bool named; /* bigtool's named extraction is available */
+	bool named; /* the named BIGFILE trees are available */
 	size_t characterNames, characterIcons;
 };
 

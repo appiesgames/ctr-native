@@ -71,13 +71,13 @@ static enum ExpandedLngString XdeltaJob_Run(struct ContentImportJob *job, const 
 	PatchMusic_Open(&music, copy, patched, &job->cancel);
 	unsigned char vrm[27], lev[27];
 	int loaderTables = PatchLoader_Files(&music.exe, vrm, lev);
-	int extracted = PatchExtract_Named(job->assets, work, &job->cancel);
-	/* bigtool supplies named 1P folders for the generic strategy. A recognized
+	int extracted = PatchExtract_Named(work, &job->cancel);
+	/* The named trees supply 1P folders for the generic strategy. A recognized
 	 * custom loader can still use direct BIGFILE indices if that extraction fails. */
 	if (!extracted && (!loaderTables || SDL_GetAtomicInt(&job->cancel)))
 	{
 		PatchMusic_Close(&music);
-		return ContentImport_Error(&job->cancel, LNG_EXPANDED_PATCH_BIGTOOL_FAILED);
+		return ContentImport_Error(&job->cancel, LNG_EXPANDED_PATCH_EXTRACT_BIGFILE_FAILED);
 	}
 	ContentImportProgress_Stage(&job->progress, NATIVE_CONTENT_IMPORT_TRACKS);
 	*count = 0;
