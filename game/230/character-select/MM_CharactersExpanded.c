@@ -5,8 +5,6 @@
 // place: the character, then its skins.
 // Included by MM_Characters.c after the shared helpers.
 
-#include "character_select_list.h"
-
 // A character confirmed by another player: dimmed and not selectable.
 static const Color s_expandedTakenColor = COLOR_CODE_PACKED_INIT(0x404040);
 
@@ -328,11 +326,18 @@ static bool MM_CharactersExpanded_HandleSkinButtons(int playerIndex, u32 button)
 	return false;
 }
 
+// A random free position of the view the player browses, other than the cursor.
+static int MM_CharactersExpanded_RandomPosition(int playerIndex, const struct CharacterSelectList *list, int cursor)
+{
+	const int position = CharacterSelectList_Random(list, cursor, MM_Characters_RandomSeed(playerIndex));
+	return position >= 0 ? position : cursor;
+}
+
 static void MM_CharactersExpanded_HandleInput(int playerIndex)
 {
 	MM_Characters_HandleEngineInput(playerIndex);
 	u32 button = MM_GAME_BUTTON_TAPS[playerIndex];
-	if (MM_CHARACTER_SELECT_MENU_STATE != IN_MENU || (button & (MM_CHARACTER_SELECT_INPUT_DPAD | MM_CHARACTER_SELECT_INPUT_MENU)) == 0)
+	if (MM_CHARACTER_SELECT_MENU_STATE != IN_MENU || (button & MM_Characters_InputMask()) == 0)
 	{
 		return;
 	}
@@ -342,6 +347,15 @@ static void MM_CharactersExpanded_HandleInput(int playerIndex)
 	if (!confirmed && (button & MM_CHARACTER_SELECT_INPUT_DPAD) != 0)
 	{
 		int next = CharacterSelectList_Move(&list, cursor, MM_Characters_ReadDirection(playerIndex, button));
+		if (next != cursor)
+		{
+			OtherFX_Play(0, 1);
+			MM_CharactersExpanded_SetCursor(playerIndex, next);
+		}
+	}
+	else if (!confirmed && MM_Characters_RandomRequested(button))
+	{
+		int next = MM_CharactersExpanded_RandomPosition(playerIndex, &list, cursor);
 		if (next != cursor)
 		{
 			OtherFX_Play(0, 1);

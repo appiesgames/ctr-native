@@ -6,6 +6,7 @@
 #include <platform/custom-characters/native_character_library.h>
 #include <platform/native_assets.h>
 #include "character_select_grid.h"
+#include "character_select_list.h"
 #include <game/custom-characters/character_skins.h>
 #include <text/content_text.h>
 #include <text/text_format.h>
@@ -49,6 +50,7 @@ enum
 	MM_CHARACTER_SELECT_INPUT_MENU = BTN_TRIANGLE | BTN_CIRCLE | BTN_SQUARE_one | BTN_CROSS_one,
 	MM_CHARACTER_SELECT_INPUT_CONFIRM = BTN_CIRCLE | BTN_CROSS_one,
 	MM_CHARACTER_SELECT_INPUT_BACK = BTN_TRIANGLE | BTN_SQUARE_one,
+	MM_CHARACTER_SELECT_INPUT_RANDOM = BTN_R2,
 	MM_CHARACTER_SELECT_ICON_DECAL_OFFSET_X = 6,
 	MM_CHARACTER_SELECT_ICON_DECAL_OFFSET_Y = 4,
 	MM_CHARACTER_SELECT_ICON_RECT_W = 0x34,
@@ -1214,7 +1216,7 @@ dontDrawSelectCharacter:
 
 		if ((MM_CHARACTER_SELECT_MENU_STATE == IN_MENU) &&
 		    // If you press the D-Pad, or Cross, Square, Triangle, Circle
-		    (((button = MM_GAME_BUTTON_TAPS[playerIndex]) & (MM_CHARACTER_SELECT_INPUT_DPAD | MM_CHARACTER_SELECT_INPUT_MENU)) != 0))
+		    (((button = MM_GAME_BUTTON_TAPS[playerIndex]) & MM_Characters_InputMask()) != 0))
 		{
 			playerSelectedBeforeInput = (((int)(s16)MM_CHARACTER_SELECT_FLAGS >> playerIndex) & 1U) != 0;
 
@@ -1225,13 +1227,17 @@ dontDrawSelectCharacter:
 				if ((button & MM_CHARACTER_SELECT_INPUT_DPAD) != 0)
 				{
 					int inputDirection = MM_Characters_ReadDirection(playerIndex, button);
-					bool selectable[CHARACTER_SELECT_TITLE_TRANSITION] = {false};
-					for (int entry = 0; entry < D230.nativeCharacterSlotCount; entry++)
-					{
-						selectable[entry] = MM_Characters_IsUnlocked(&MM_ACTIVE_CHARACTER_SELECT_META[entry]) &&
-						                    !MM_Characters_boolIsInvalid(iconPerPlayer, entry, playerIndex);
-					}
+					bool selectable[CHARACTER_SELECT_TITLE_TRANSITION];
+					MM_Characters_FillSelectable(selectable, iconPerPlayer, playerIndex);
 					int next = CharacterSelectGrid_Next(MM_Characters_ActiveGrid(), candidateIcon, inputDirection, selectable);
+					if (next != (int)candidateIcon) { OtherFX_Play(0, 1); }
+					candidateIcon = next;
+				}
+				else if (MM_Characters_RandomRequested(button))
+				{
+					bool selectable[CHARACTER_SELECT_TITLE_TRANSITION];
+					MM_Characters_FillSelectable(selectable, iconPerPlayer, playerIndex);
+					int next = MM_Characters_RandomEntry(candidateIcon, playerIndex, selectable);
 					if (next != (int)candidateIcon) { OtherFX_Play(0, 1); }
 					candidateIcon = next;
 				}

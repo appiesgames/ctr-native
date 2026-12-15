@@ -110,11 +110,45 @@ static void TestScroll(void)
 	CTR_TEST_CHECK(CharacterSelectList_ScrollTo(&shortList, 2, 4) == 0, "a list shorter than the window never scrolls");
 }
 
+static void TestRandom(void)
+{
+	CTR_TEST_SECTION("random picks a selectable entry other than the current one");
+	struct CharacterSelectList list = MakeList(TEST_LIST_COUNT, TEST_LIST_COLUMNS, 3);
+	s_blocked[3] = true;
+	s_blocked[20] = true;
+	bool seen[TEST_LIST_COUNT] = {false};
+	bool onlyAllowed = true;
+	for (uint32_t seed = 0; seed < 2000; seed++)
+	{
+		int pick = CharacterSelectList_Random(&list, 7, seed);
+		onlyAllowed &= pick >= 0 && pick < TEST_LIST_COUNT && pick != 7 && !s_blocked[pick];
+		if (pick >= 0 && pick < TEST_LIST_COUNT) { seen[pick] = true; }
+	}
+	CTR_TEST_CHECK(onlyAllowed, "a pick is never the current entry, a blocked entry or out of range");
+	int reached = 0;
+	for (int entry = 0; entry < TEST_LIST_COUNT; entry++) { reached += seen[entry]; }
+	// 27 entries, two blocked and the current one excluded.
+	CTR_TEST_CHECK(reached == TEST_LIST_COUNT - 3, "every other selectable entry can be picked");
+	CTR_TEST_CHECK(CharacterSelectList_Random(&list, 7, 1234) == CharacterSelectList_Random(&list, 7, 1234),
+	               "the same seed and inputs give the same pick");
+	for (int entry = 0; entry < TEST_LIST_COUNT; entry++) { s_blocked[entry] = entry != 10 && entry != 11; }
+	CTR_TEST_CHECK(CharacterSelectList_Random(&list, 10, 5) == 11 && CharacterSelectList_Random(&list, 11, 5) == 10,
+	               "with one other free entry the pick is that entry");
+	s_blocked[11] = true;
+	CTR_TEST_CHECK(CharacterSelectList_Random(&list, 10, 5) == 10,
+	               "the cursor stays when it is the only selectable entry");
+	CTR_TEST_CHECK(CharacterSelectList_Random(&list, 4, 5) == 10,
+	               "a cursor on a blocked entry still moves to the only free one");
+	s_blocked[10] = true;
+	CTR_TEST_CHECK(CharacterSelectList_Random(&list, 10, 5) == -1, "no selectable entry reports none");
+}
+
 int main(void)
 {
 	TestWrap();
 	TestBlocked();
 	TestNearest();
 	TestScroll();
+	TestRandom();
 	return CtrTest_Summary();
 }

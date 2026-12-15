@@ -18,6 +18,7 @@
 .expandedAdventureOptions = false,
 .extraDifficultyLevels = false,
 .engineSelection = false,
+.randomCharacter = false,
 .expandedModes = false,
 .speedMultiplier = 100,
 .gravityMultiplier = 100,
