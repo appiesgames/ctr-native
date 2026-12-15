@@ -166,6 +166,18 @@ static void CustomTracks_DrawRow(const void *context, int row, int y, bool selec
 	}
 }
 
+static void CustomTracks_ToggleEnabled(const struct NativeTrackMetadata *track, bool playSound)
+{
+	if (!NativeTrackLibrary_SetEnabled(track, !NativeTrackLibrary_IsEnabled(track)))
+	{
+		s_customTracksMessage = LANG_GetString(LNG_EXPANDED_TRACKS_STATUS_FAILED);
+		OtherFX_Play(2, 1);
+		return;
+	}
+	s_customTracksMessage = NULL;
+	if (playSound) { OtherFX_Play(0, 1); }
+}
+
 static void CustomTracks_DrawAvailable(struct RectMenu *menu, struct GamepadBuffer *pad, struct GameTracker *gGT, uint32_t *ot)
 {
 	const struct NativeTrackRegistry *registry = NativeTrackLibrary_Current();
@@ -178,6 +190,10 @@ static void CustomTracks_DrawAvailable(struct RectMenu *menu, struct GamepadBuff
 	struct FullScreenMenu_Scroll scroll = FullScreenMenu_GroupedScroll(CUSTOM_TRACKS_BASE_ROWS * FULLSCREEN_MENU_ROW_SPACING);
 	FullScreenMenu_NavScroll(pad, &scroll, &menu->rowSelected, count);
 	const struct NativeTrackMetadata *track = NativeTrackRegistry_Get(registry, NATIVE_TRACK_CUSTOM_ID_BASE + menu->rowSelected);
+	if (track != NULL && (pad->buttonsTapped & (BTN_LEFT | BTN_RIGHT)) != 0)
+	{
+		CustomTracks_ToggleEnabled(track, true);
+	}
 	FullScreenMenu_DrawGroupedScreen(LANG_GetString(LNG_EXPANDED_TRACKS_AVAILABLE), CUSTOM_TRACKS_BASE_ROWS, count,
 	                                 menu->rowSelected, CustomTracks_DrawRow, registry, gGT, ot);
 	if (track != NULL && FullScreenMenu_Confirm((u32)pad->buttonsTapped))
@@ -386,8 +402,7 @@ static void CustomTracks_Detail(struct RectMenu *menu, struct GamepadBuffer *pad
 		const int choiceDirection = FullScreenMenu_ChoiceDirection(buttons);
 		if (menu->rowSelected == TRACK_REVIEW_INCLUDE && choiceDirection != 0)
 		{
-			if (!NativeTrackLibrary_SetEnabled(track, !NativeTrackLibrary_IsEnabled(track))) { s_customTracksMessage = LANG_GetString(LNG_EXPANDED_TRACKS_STATUS_FAILED); OtherFX_Play(2, 1); }
-			else { s_customTracksMessage = NULL; if (!confirm) { OtherFX_Play(0, 1); } }
+			CustomTracks_ToggleEnabled(track, !confirm);
 		}
 		else if (confirm && menu->rowSelected == TRACK_DETAIL_DELETE && s_customContentEditingEnabled)
 		{

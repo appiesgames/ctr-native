@@ -884,6 +884,14 @@ static void TestTrackImportMenu(void)
 	UpdateMenu();
 	CTR_TEST_CHECK(s_allModesY == s_trackDetailRows[1], "all detected modes fit on the same visible row");
 	s_trackFixture.detectedModes = NATIVE_TRACK_DETECTED_TIME_TRIAL;
+	SetInput(BTN_RIGHT, 0);
+	UpdateMenu();
+	CTR_TEST_CHECK(s_customContentPage == CUSTOM_TRACKS_AVAILABLE && !s_trackFixtureEnabled,
+	               "Right on the track list disables the highlighted track without opening it");
+	SetInput(BTN_LEFT, 0);
+	UpdateMenu();
+	CTR_TEST_CHECK(s_customContentPage == CUSTOM_TRACKS_AVAILABLE && s_trackFixtureEnabled,
+	               "Left on the track list enables the highlighted track again");
 	s_trackFixture.scaPath = "fixture.sca";
 	s_lastMenuSound = -1;
 	SetInput(BTN_CROSS, 0);
@@ -1697,6 +1705,12 @@ static void TestCharacterManagementMenu(void)
 	UpdateCharacterMenu(&menu, 0);
 	CTR_TEST_CHECK(s_characterIconDraws == 1 && CUSTOM_CHARACTERS_LIST_ITEM_HEIGHT == NATIVE_CHARACTER_ICON_HEIGHT + 5,
 	               "each installed character has a full-sized portrait in a taller list item");
+	UpdateCharacterMenu(&menu, BTN_RIGHT);
+	CTR_TEST_CHECK(s_customCharactersPage == CUSTOM_CHARACTERS_LIST && !s_characterFixture.active,
+	               "Right on the character list deactivates the highlighted character without opening it");
+	UpdateCharacterMenu(&menu, BTN_LEFT);
+	CTR_TEST_CHECK(s_customCharactersPage == CUSTOM_CHARACTERS_LIST && s_characterFixture.active,
+	               "Left on the character list activates the highlighted character again");
 	UpdateCharacterMenu(&menu, BTN_CROSS);
 	CTR_TEST_CHECK(s_customCharactersPage == CUSTOM_CHARACTERS_DETAIL && menu.rowSelected == (CHARACTER_MENU_STATUS - CHARACTER_MENU_INSTALLED_OFFSET),
 	               "details open with Active selected after removing the ID row");
